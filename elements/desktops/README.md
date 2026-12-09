@@ -11,7 +11,7 @@ the image depends on when that desktop is selected in `project.conf`
 | gnome/ | gnome-build-meta desktop stack (via junction) | exists today |
 | tuna-desktop/ | tuna-os/ohio `elements/tuna/` | exists today |
 | pantheon/ | tuna-os/athens `elements/desktop/` + `stacks/pantheon.bst` | exists today |
-| moscow/ | zirconium-dev/zirconium-hawaii `elements/desktop/niri.bst` + `iio-niri.bst` | hard fork, MIT (see `moscow/LICENSE`) |
+| moscow/ | zirconium-dev/zirconium-hawaii `elements/desktop/niri.bst` + `iio-niri.bst` | hard fork, MIT (see `moscow/LICENSE`, `moscow/UPSTREAM.md`) |
 
 **Moscow** is the Niri desktop, renamed for the tuna-os city scheme
 (Ohio, Tromsø, Brussels, Athens): Ivan Molodetskikh (YaLTeR), Niri's

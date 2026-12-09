@@ -15,7 +15,8 @@ One option controls the desktop: `desktop` in `project.conf`.
 Moscow is named for Ivan Molodetskikh (YaLTeR), Niri's creator
 (Moscow State University) — the tuna-os city scheme. Its elements are
 forked from Zirconium Hawaii, a BuildStream Niri distribution; see
-`elements/desktops/moscow/` (LICENSE and per-file provenance headers).
+`elements/desktops/moscow/` (LICENSE, per-file provenance headers, and
+`UPSTREAM.md` for how the fork tracks upstream).
 
 Per build:
 

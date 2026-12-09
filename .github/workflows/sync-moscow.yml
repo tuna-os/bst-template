@@ -1,0 +1,103 @@
+# Sync check for the vendored Moscow folder — DESIGN.md §11, layer 2:
+# vendored recipes stay fresh through PRs, never silent overwrites.
+#
+# Moscow is a HARD FORK of zirconium-dev/zirconium-hawaii (see
+# elements/desktops/moscow/UPSTREAM.md), and the fork carries a header
+# plus one real adaptation (patch_queue instead of upstream's local
+# remote_patch plugin), so copying upstream files over the fork would
+# silently break it. Instead this workflow watches the upstream commits
+# that touch the forked files; when new ones land it opens a PR that
+# only bumps the recorded commit in UPSTREAM.md and lists what changed
+# upstream. A human ports the changes (UPSTREAM.md has the recipe).
+name: Sync Moscow upstream
+
+on:
+  schedule:
+    - cron: '15 7 * * 1' # weekly, Monday 07:15 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  UPSTREAM_REPO: zirconium-dev/zirconium-hawaii
+  TRACKED_PATHS: elements/desktop/niri.bst elements/desktop/iio-niri.bst
+  TRACKING_FILE: elements/desktops/moscow/UPSTREAM.md
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Clone upstream
+        run: git clone --quiet https://github.com/${UPSTREAM_REPO}.git "$RUNNER_TEMP/upstream"
+
+      - name: Compare recorded commit with upstream
+        id: compare
+        run: |
+          set -euo pipefail
+          recorded=$(grep -E '^upstream-commit:' "$TRACKING_FILE" | awk '{print $2}')
+          head_sha=$(git -C "$RUNNER_TEMP/upstream" rev-parse HEAD)
+          echo "recorded=$recorded" >> "$GITHUB_OUTPUT"
+          echo "head=$head_sha" >> "$GITHUB_OUTPUT"
+          if [ "$recorded" = "$head_sha" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "Upstream has not moved."
+            exit 0
+          fi
+          # Only the commits that touch the forked files matter.
+          log=$(git -C "$RUNNER_TEMP/upstream" log --oneline "$recorded..$head_sha" -- $TRACKED_PATHS || true)
+          if [ -z "$log" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "Upstream moved, but not in the tracked files."
+            exit 0
+          fi
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          {
+            echo "Upstream commits touching the Moscow fork's files since"
+            echo "$recorded:"
+            echo
+            echo "$log"
+          } > "$RUNNER_TEMP/commits.md"
+          cat "$RUNNER_TEMP/commits.md"
+
+      - name: Open or update the tracking PR
+        if: steps.compare.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RECORDED: ${{ steps.compare.outputs.recorded }}
+          HEAD_SHA: ${{ steps.compare.outputs.head }}
+        run: |
+          set -euo pipefail
+          branch="sync/moscow-upstream"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$branch"
+          sed -i "s/^upstream-commit: .*/upstream-commit: $HEAD_SHA/" "$TRACKING_FILE"
+          git add "$TRACKING_FILE"
+          git commit -m "chore(moscow): upstream zirconium-hawaii moved to ${HEAD_SHA:0:12}"
+          git push --force --quiet origin "$branch"
+          {
+            echo "zirconium-hawaii has new commits touching the files the"
+            echo "Moscow desktop is forked from. This PR only bumps the"
+            echo "recorded commit in \`$TRACKING_FILE\` — porting the"
+            echo "changes is a human step (recipe in that file), because"
+            echo "the fork carries a header and one adaptation a blind"
+            echo "copy would break."
+            echo
+            cat "$RUNNER_TEMP/commits.md"
+            echo
+            echo "Diff: https://github.com/${UPSTREAM_REPO}/compare/$RECORDED...$HEAD_SHA"
+          } > "$RUNNER_TEMP/body.md"
+          number=$(gh pr list --head "$branch" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh pr edit "$number" --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh pr create --base main --head "$branch" \
+              --title "chore(moscow): port zirconium-hawaii upstream changes" \
+              --body-file "$RUNNER_TEMP/body.md"
+          fi

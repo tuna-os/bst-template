@@ -10,6 +10,7 @@
 # session also wants a greeter, bar/launcher and portal pieces —
 # zirconium-hawaii's elements/desktop/ is the reference set to port
 # next; the template ships the compositor core first.
+# Provenance and upstream tracking: see UPSTREAM.md in this folder.
 kind: stack
 description: Moscow — Niri scrolling compositor desktop
 
