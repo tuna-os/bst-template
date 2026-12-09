@@ -37,6 +37,13 @@ concurrency:
 
 jobs:
   multirunner:
+    # The reusable workflow's jobs read/write the chunk CAS on GHCR;
+    # without these grants here the run fails at startup ("nested job
+    # is requesting 'packages: write', but is only allowed
+    # 'packages: none'") — the top-level contents:read caps them.
+    permissions:
+      contents: read
+      packages: write
     uses: tuna-os/bst-ci/.github/workflows/multirunner-build.yml@main
     with:
       image_name: my-image
