@@ -36,6 +36,6 @@ jobs:
     # (artifact/digest hand-off), then call the testsuite reusable
     # workflow exactly as tuna-os/ohio/.github/workflows/e2e.yml does,
     # and upload screenshots/ as run artifacts on this PR.
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - run: echo "e2e skeleton — see docs/06-e2e-screenshots.md"
