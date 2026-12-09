@@ -30,7 +30,7 @@ jobs:
       packages: write
       id-token: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # TODO at creation: port the steps from
       # tuna-os/ohio/.github/workflows/build-iso.yml
       # (docs/tunaos-live-iso.md in tuna-os/docs describes the design).
