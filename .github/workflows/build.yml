@@ -51,7 +51,7 @@ jobs:
       packages: write
       id-token: write # cosign keyless signing
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # TODO at creation: restore chunk CAS, `bst artifact checkout`
       # oci/image.bst, push to GHCR, cosign sign. Port from
       # tuna-os/tromso/.github/workflows/build-final.yml.
