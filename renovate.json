@@ -1,0 +1,36 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Template Renovate config, following the tuna-os org preset (as tuna-os/ohio does). Recipe and junction bumps arrive as PRs (driven by bst-ci's follow-junctions workflow); automerge is OFF by default \u2014 a bump is a prompt, not silent drift. Enable automerge per package only if you accept the drift deliberately. Renovate cannot parse .bst files natively, so the two custom managers below cover the bst-ci caller pin and the layered base digest.",
+  "extends": [
+    "local>tuna-os/.github"
+  ],
+  "automerge": false,
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Bump the pinned bst-ci digest if the template's callers are switched from @main to a SHA pin",
+      "fileMatch": [
+        "^\\.github/workflows/.*\\.yml$"
+      ],
+      "matchStrings": [
+        "uses: tuna-os/bst-ci/.github/workflows/(?<depName>[^@\\s]+)@(?<currentDigest>[a-f0-9]{40})"
+      ],
+      "datasourceTemplate": "git-refs",
+      "depNameTemplate": "tuna-os/bst-ci",
+      "packageNameTemplate": "tuna-os/bst-ci"
+    },
+    {
+      "customType": "regex",
+      "description": "Track the layered base image digest (elements/layered/base.bst) against ghcr.io/tuna-os/ohio:latest",
+      "fileMatch": [
+        "^elements/layered/base\\.bst$"
+      ],
+      "matchStrings": [
+        "digest: sha256:(?<currentDigest>[a-f0-9]{64})"
+      ],
+      "datasourceTemplate": "docker",
+      "depNameTemplate": "ghcr.io/tuna-os/ohio",
+      "currentValueTemplate": "latest"
+    }
+  ]
+}

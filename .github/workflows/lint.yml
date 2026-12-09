@@ -1,0 +1,16 @@
+# Lint — THIN CALLER for bst-ci's reusable .bst linter (@main, like
+# build.yml: improvements in bst-ci reach this repo automatically).
+# Structural lint of the whole tree on every PR, plus junction
+# dependency checks on changed .bst files. See docs/05-ci.md.
+name: Lint
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint-bst:
+    uses: tuna-os/bst-ci/.github/workflows/lint-bst.yml@main

@@ -1,0 +1,58 @@
+# Image build — a THIN CALLER. The pipeline (plan → core → parallel
+# chunks) is the shared reusable workflow in tuna-os/bst-ci; improvements
+# there reach this repo automatically because the ref is @main.
+# (To switch to reviewed updates instead: pin the full SHA of a bst-ci
+# commit and let Renovate bump it — the setup tuna-os/tromso runs.
+# See docs/05-ci.md.)
+name: Build image
+
+on:
+  schedule:
+    - cron: '30 0 * * *' # daily; builds take hours, per-push is wasteful
+  workflow_dispatch:
+    inputs:
+      push_image:
+        description: 'Push OCI image to GHCR'
+        type: boolean
+        default: true
+      num_chunks:
+        description: 'Number of parallel dependency chunks'
+        type: string
+        default: '10'
+
+permissions:
+  contents: read
+
+env:
+  IMAGE_NAME: my-image # keep in sync with image.env
+  IMAGE_REGISTRY: ghcr.io/${{ github.repository_owner }}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  multirunner:
+    uses: tuna-os/bst-ci/.github/workflows/multirunner-build.yml@main
+    with:
+      image_name: my-image
+      bst_target: oci/image.bst
+      num_chunks: ${{ inputs.num_chunks || '10' }}
+
+  # Export, sign, push — stays in THIS repo on purpose: cosign's keyless
+  # signing embeds this workflow's identity in the Fulcio certificate.
+  # (Same split as tuna-os/tromso's build-final.yml.)
+  build_final:
+    needs: multirunner
+    if: always() && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+      id-token: write # cosign keyless signing
+    steps:
+      - uses: actions/checkout@v4
+      # TODO at creation: restore chunk CAS, `bst artifact checkout`
+      # oci/image.bst, push to GHCR, cosign sign. Port from
+      # tuna-os/tromso/.github/workflows/build-final.yml.
+      - run: echo "build-final skeleton — see docs/05-ci.md"

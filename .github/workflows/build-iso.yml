@@ -1,0 +1,37 @@
+# Live ISO + installer — THIN CALLER, after tuna-os/ohio's build-iso.yml
+# (itself ported from tromso's). Verifies and pins the published image,
+# builds the ISO with an embedded offline OCI payload and the branding
+# from installer/, signs the ISO bytes (Sigstore bundle), and requires
+# the UEFI ready marker and a stable non-dark frame before keeping it.
+#
+# DESIGN NOTE: today every OS repo carries its own copy of this file —
+# the drift problem bst-ci was created to solve. The recommendation in
+# DESIGN.md §9 is to move this pipeline into bst-ci as a reusable
+# workflow; until then this caller is a full copy, and afterwards it
+# shrinks to a `uses:` like build.yml.
+name: Build and Publish Live ISO
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish the installer OCI image by digest after all stages pass'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  iso:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      # TODO at creation: port the steps from
+      # tuna-os/ohio/.github/workflows/build-iso.yml
+      # (docs/tunaos-live-iso.md in tuna-os/docs describes the design).
+      - run: echo "ISO build skeleton — see docs/07-installer-and-iso.md"

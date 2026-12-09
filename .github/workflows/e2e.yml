@@ -1,0 +1,41 @@
+# E2E screenshot tests — boots the image THIS PR built in QEMU, runs the
+# suites, and uploads the screenshots as artifacts on the PR run, so a
+# change shows its desktop before it merges. See docs/06-e2e-screenshots.md.
+#
+# The harness is shared: projectbluefin/testsuite (the same reusable
+# workflow tuna-os/ohio and projectbluefin/dakota delegate to). Suites:
+# smoke, developer, dx, software, vanilla-gnome, installer.
+#
+# Dakota/ohio run this dispatch-only because their PRs don't publish a
+# testing image first — a PR run there would test a stale image. This
+# template's PRs DO build an image (build.yml), so the e2e job needs it
+# and tests the PR's own bytes.
+name: E2E Tests
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+    inputs:
+      suites:
+        description: 'Comma-separated suites'
+        required: false
+        default: 'smoke'
+
+permissions:
+  contents: read
+  packages: write # testsuite pushes the desktop screenshot to GHCR
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    # TODO at creation: wire to the PR image produced by build.yml
+    # (artifact/digest hand-off), then call the testsuite reusable
+    # workflow exactly as tuna-os/ohio/.github/workflows/e2e.yml does,
+    # and upload screenshots/ as run artifacts on this PR.
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo "e2e skeleton — see docs/06-e2e-screenshots.md"
