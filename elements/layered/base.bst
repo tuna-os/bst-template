@@ -4,11 +4,14 @@
 # block, inherited from ohio). See docs/09-layer-on-a-published-image.md.
 #
 # Layering is a SUPPORTED path in this template (docs/09). The digest
-# below is ghcr.io/tuna-os/ohio:latest as published on 2026-12-09;
-# Renovate bumps it by PR from there. The one thing still owed is the
-# proof build: the first CI build of elements/oci/layered-image.bst
-# must show the docker source importing this digest and the OCI export
-# composing on top of it — no org bst repo has run this pattern before.
+# below is ghcr.io/tuna-os/ohio:latest as published on 2026-12-09
+# (re-verified against the registry the same day); Renovate bumps it
+# by PR from there. The proof build is the CI build of
+# elements/oci/layered-image.bst — dispatch build.yml with
+# bst_target=oci/layered-image.bst. No org bst repo has run this
+# pattern before, so that run is the validation: it must show the
+# docker source importing this digest and the stack composing the
+# layer on top of it.
 kind: import
 description: Published Ohio image, imported as the base filesystem
 

@@ -19,9 +19,12 @@ say-so.
 bst build oci/layered-image.bst
 ```
 
-Configure: one line — the image ref + digest in
-`elements/layered/base.bst`. Choose the ref in `image.env`
-(`LAYER_BASE=ghcr.io/tuna-os/ohio` etc.).
+Configure: the image ref + digest in `elements/layered/base.bst` are
+what the build uses. `image.env`'s `LAYER_BASE` records the same
+default ref for scripts and humans — keep the two in sync. The worked
+example in `elements/oci/layered-image.bst` also wires in the example
+feature (with `-o example_feature true`), so the layer you build is
+the base plus a real element, not a bare re-export.
 
 ## Recipes vs layering — which to pick
 
@@ -47,6 +50,9 @@ is a fresh composition — fine for bootc). Layering is a supported path
 in this template, built from the upstream plugins' documented
 mechanism. One caveat, stated plainly: no org bst repo has run this
 pattern in production yet, so the first CI build of
-`oci/layered-image.bst` is its proof build — it has to show the docker
-source importing the pinned digest and the export composing cleanly
-before you lean on it.
+`oci/layered-image.bst` is its proof build — dispatch **Build image**
+with `bst_target=oci/layered-image.bst` (or `bst build
+oci/layered-image.bst` locally). It has to show the docker source
+importing the pinned digest and the stack composing the layer cleanly
+before you lean on it. The digest pin itself is verified: it matches
+what `ghcr.io/tuna-os/ohio:latest` resolved to on 2026-12-09.
